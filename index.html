@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#12101d">
+  <meta name="description" content="Tom Certo — detecte o tom e os acordes de uma música pelo microfone ou de um arquivo de áudio, direto no navegador.">
+  <title>Tom Certo — Cifra Automática</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="logo" aria-hidden="true">♪</div>
+    <div>
+      <h1>Tom Certo</h1>
+      <p class="subtitulo">Cifra Automática</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Microfone ===== -->
+    <section class="cartao" id="secao-mic">
+      <h2>🎤 Ouvir pelo microfone</h2>
+      <p class="dica">Toque ou cante perto do celular. O app estima o acorde atual e o tom da música em tempo real.</p>
+
+      <div class="palco">
+        <div class="rotulo">Acorde atual</div>
+        <div class="acorde-grande" id="acorde-atual">—</div>
+        <div class="confianca">
+          <div class="barra"><div class="barra-preenchida" id="barra-confianca"></div></div>
+          <span id="texto-confianca">confiança —</span>
+        </div>
+        <div class="tom-linha">
+          <span>Tom estimado:</span>
+          <strong id="tom-mic">—</strong>
+        </div>
+        <div class="historico" id="historico-mic" aria-label="Acordes ouvidos"></div>
+      </div>
+
+      <div class="botoes">
+        <button id="btn-mic" class="btn primario">Começar a ouvir</button>
+        <button id="btn-limpar-mic" class="btn" disabled>Limpar</button>
+        <button id="btn-usar-mic" class="btn" disabled>Usar como cifra</button>
+      </div>
+      <p class="erro" id="erro-mic" hidden></p>
+    </section>
+
+    <!-- ===== Arquivo ===== -->
+    <section class="cartao" id="secao-arquivo">
+      <h2>🎵 Analisar arquivo de áudio</h2>
+      <p class="dica">Envie um MP3, WAV, M4A ou OGG. A análise roda no seu aparelho — o arquivo não sai daqui.</p>
+      <label class="btn primario arquivo-label" for="input-arquivo">Escolher arquivo</label>
+      <input type="file" id="input-arquivo" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
+      <p class="nome-arquivo" id="nome-arquivo"></p>
+      <div class="progresso" id="progresso" hidden>
+        <div class="barra"><div class="barra-preenchida" id="barra-progresso"></div></div>
+        <span id="texto-progresso">Analisando…</span>
+      </div>
+      <audio id="player" controls hidden></audio>
+      <p class="erro" id="erro-arquivo" hidden></p>
+    </section>
+
+    <!-- ===== Cifra ===== -->
+    <section class="cartao" id="secao-cifra" hidden>
+      <h2>🎼 Cifra</h2>
+      <div class="cifra-cabecalho">
+        <input type="text" id="titulo-cifra" placeholder="Título da música" aria-label="Título da música">
+        <div class="tom-linha">
+          <span>Tom:</span>
+          <strong id="tom-cifra">—</strong>
+          <span class="confianca-tom" id="confianca-tom"></span>
+        </div>
+      </div>
+
+      <div class="transpor">
+        <span>Transpor:</span>
+        <button class="btn pequeno" id="btn-menos">−1 semitom</button>
+        <button class="btn pequeno" id="btn-mais">+1 semitom</button>
+        <label class="tom-direto">
+          Ir para
+          <select id="select-tom" aria-label="Transpor para o tom"></select>
+        </label>
+        <span class="deslocamento" id="deslocamento"></span>
+      </div>
+
+      <p class="dica">Toque num acorde para corrigir manualmente.</p>
+      <div class="cifra" id="cifra"></div>
+
+      <h3>Campo harmônico</h3>
+      <div class="campo-harmonico" id="campo-harmonico"></div>
+
+      <div class="botoes">
+        <button class="btn primario" id="btn-salvar">Salvar na biblioteca</button>
+        <button class="btn" id="btn-copiar">Copiar cifra</button>
+      </div>
+      <p class="ok" id="msg-cifra" hidden></p>
+    </section>
+
+    <!-- ===== Biblioteca ===== -->
+    <section class="cartao" id="secao-biblioteca">
+      <h2>📚 Minha biblioteca</h2>
+      <p class="dica">Suas cifras ficam salvas neste navegador (localStorage).</p>
+      <ul class="biblioteca" id="biblioteca"></ul>
+      <p class="vazio" id="biblioteca-vazia">Nenhuma cifra salva ainda.</p>
+    </section>
+
+    <section class="cartao aviso">
+      <h2>ℹ️ Como funciona (e os limites)</h2>
+      <ul>
+        <li>É <strong>DSP clássico no navegador</strong> (FFT + cromagrama + comparação com moldes de acordes), sem separação de fontes e sem modelo de IA treinado.</li>
+        <li>Funciona melhor com <strong>harmonia clara</strong>: violão, piano ou voz com acompanhamento simples.</li>
+        <li>Em música com banda cheia, o resultado é uma <strong>estimativa</strong> — por isso a confiança é sempre exibida.</li>
+        <li>A detecção automática usa só <strong>acordes maiores e menores básicos</strong> (sem 7, maj7, sus, dim). Você pode corrigir qualquer acorde na mão.</li>
+        <li>Se o som estiver fraco ou confuso, o app prefere mostrar “—” a inventar um acorde sem evidência.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>Tom Certo — feito para músicos. Tudo roda no seu aparelho; nenhum áudio é enviado para servidor.</p>
+  </footer>
+
+  <!-- Correção manual -->
+  <dialog id="dialogo-correcao">
+    <form method="dialog">
+      <h3>Corrigir acorde</h3>
+      <label>
+        Nota
+        <select id="correcao-nota"></select>
+      </label>
+      <label>
+        Tipo
+        <select id="correcao-tipo">
+          <option value="">Maior</option>
+          <option value="m">Menor</option>
+          <option value="7">7 (dominante)</option>
+          <option value="maj7">maj7</option>
+          <option value="m7">m7</option>
+          <option value="sus4">sus4</option>
+          <option value="dim">dim (diminuto)</option>
+          <option value="aug">aug (aumentado)</option>
+        </select>
+      </label>
+      <div class="botoes">
+        <button class="btn" value="cancelar" formnovalidate>Cancelar</button>
+        <button class="btn primario" id="btn-confirmar-correcao" value="ok">Aplicar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

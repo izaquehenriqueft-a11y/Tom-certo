@@ -1,0 +1,19 @@
+{
+  "background_color": "#12101d",
+  "description": "Detecte o tom e os acordes de uma música pelo microfone ou de um arquivo de áudio, direto no navegador.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icons/icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Tom Certo — Cifra Automática",
+  "scope": ".",
+  "short_name": "Tom Certo",
+  "start_url": ".",
+  "theme_color": "#12101d"
+}
